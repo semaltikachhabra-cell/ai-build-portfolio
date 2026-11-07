@@ -240,8 +240,8 @@
   const PLANETS_PER_FRAME = 3;
 
   function frame(now) {
-    const dt = Math.min((now - last) / 1000, 0.05); last = now; frameN++;
-    const t = (now - t0) / 1000;
+    const dt = clamp((now - last) / 1000, 0, 0.05); last = now; frameN++;
+    const t = Math.max((now - t0) / 1000, 0);
 
     /* ---- input -> thrust ---- */
     let Tx = 0, Ty = 0;
@@ -380,6 +380,15 @@
     rx.globalAlpha = 1;
     rx.save(); rx.translate(k, k); rx.rotate(ang + Math.PI / 2);
     rx.fillStyle = "#fff"; rx.beginPath(); rx.moveTo(0, -6); rx.lineTo(4, 5); rx.lineTo(-4, 5); rx.closePath(); rx.fill(); rx.restore();
+  }
+
+  /* deep link: index.html#franchise-compass opens that planet directly */
+  const startIdx = list.findIndex((p) => p.id === decodeURIComponent(location.hash.slice(1)));
+  if (startIdx >= 0) {
+    const p0 = lp(startIdx), cl0 = camLanded(startIdx);
+    S.x = p0.x; S.y = p0.y; ang = p0.a; C.x = cl0.x; C.y = cl0.y;
+    $("#intro").style.display = "none";
+    setTimeout(() => land(startIdx), 300);
   }
 
   requestAnimationFrame(frame);
