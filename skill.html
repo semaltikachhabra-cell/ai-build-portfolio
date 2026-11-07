@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skill</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#02030a; --fg:#e6ebff; --muted:#8e98c0; --line:rgba(160,185,255,.22); --acc:#7cc4ff;
+      --display:"Orbitron",ui-sans-serif,system-ui,sans-serif; --body:"Space Grotesk",ui-sans-serif,system-ui,sans-serif; --mono:"Space Mono",ui-monospace,Menlo,monospace; --serif:"Instrument Serif",Georgia,serif; }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body { margin: 0; min-height: 100vh; color: var(--fg); font: 16px/1.7 var(--body);
+      background: radial-gradient(90% 60% at 80% -10%, #2a1d6b55, transparent 60%), radial-gradient(70% 50% at 0% 100%, #0b3a6b44, transparent 60%), var(--bg); }
+    .bar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 18px; background: rgba(2,3,10,.82); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+    .bar a { color: #dbe4ff; text-decoration: none; padding: 7px 12px; border: 1px solid var(--line); }
+    .bar a:hover { border-color: var(--acc); color: var(--acc); }
+    .bar div { display: flex; gap: 8px; }
+    main { max-width: 800px; margin: 0 auto; padding: 48px 20px 120px; }
+    .kicker { font: 700 11px var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--acc); margin: 0 0 12px; }
+    h1 { margin: 0 0 14px; font: 900 clamp(1.7rem, 5.5vw, 3rem)/1.1 var(--display); letter-spacing: .06em; text-transform: uppercase; }
+    .lede { margin: 0 0 40px; padding: 16px 18px; border-left: 2px solid var(--acc); background: rgba(124,196,255,.06); font: italic 400 1.25rem/1.4 var(--serif); color: #d6defa; }
+    article h1 { font-size: 1.5rem; margin-top: 2em; }
+    article h2 { margin: 2.4em 0 .6em; padding-top: 1em; border-top: 1px solid var(--line); font: 800 1.2rem/1.2 var(--display); letter-spacing: .06em; text-transform: uppercase; }
+    article h3 { margin: 1.8em 0 .4em; font: 700 .8rem var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--acc); }
+    p { margin: 0 0 1em; color: #cdd4f2; }
+    li { margin: .3em 0; color: #cdd4f2; }
+    ul, ol { padding-left: 1.3em; margin: 0 0 1em; }
+    a { color: var(--acc); }
+    strong { color: #fff; }
+    code { padding: 1px 6px; background: rgba(255,255,255,.08); border-radius: 4px; font: 400 .88em var(--mono); color: #ffd9a0; }
+    pre { overflow: auto; padding: 14px 16px; background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+    pre code { background: none; padding: 0; color: #cfe3ff; }
+    blockquote { margin: 1.2em 0; padding: .2em 1em; border-left: 2px solid var(--line); color: var(--muted); }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+    .tw { overflow-x: auto; margin: 1.2em 0; border: 1px solid var(--line); }
+    table { border-collapse: collapse; width: 100%; font-size: .9rem; min-width: 520px; }
+    th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(160,185,255,.12); }
+    th { font: 700 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--acc); background: rgba(124,196,255,.06); }
+    .err { color: #ff9a9a; font: 400 14px var(--mono); }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <a href="index.html">← back to space</a>
+    <div><a id="raw" href="#">raw file</a><a id="dl" href="#" download>download</a></div>
+  </div>
+  <main>
+    <p class="kicker" id="kicker">Claude skill</p>
+    <h1 id="title">Loading…</h1>
+    <p class="lede" id="lede" hidden></p>
+    <article id="doc"></article>
+  </main>
+
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const file = params.get("f") || "";
+  // only allow files inside the skills/ folder
+  const ok = /^skills\/[\w.\-\/]+\.md$/.test(file) && !file.includes("..");
+  const $ = (id) => document.getElementById(id);
+  if (!ok) { $("title").textContent = "Not found"; $("doc").innerHTML = '<p class="err">That skill file is not available.</p>'; return; }
+  $("raw").href = file; $("dl").href = file; $("dl").setAttribute("download", file.split("/").pop());
+
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const inline = (s) => esc(s)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?!\w)/g, "$1<em>$2</em>")
+    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+  function render(md) {
+    const lines = md.replace(/\r/g, "").split("\n");
+    let out = "", i = 0;
+    const isRow = (l) => /^\s*\|.*\|\s*$/.test(l);
+    while (i < lines.length) {
+      const l = lines[i];
+      if (/^```/.test(l)) { let b = []; i++; while (i < lines.length && !/^```/.test(lines[i])) b.push(lines[i++]); i++; out += "<pre><code>" + esc(b.join("\n")) + "</code></pre>"; continue; }
+      if (/^\s*$/.test(l)) { i++; continue; }
+      let m;
+      if ((m = l.match(/^(#{1,4})\s+(.*)$/))) { const n = Math.min(m[1].length + 0, 4); out += `<h${n}>${inline(m[2])}</h${n}>`; i++; continue; }
+      if (/^\s*(-{3,}|\*{3,})\s*$/.test(l)) { out += "<hr>"; i++; continue; }
+      if (isRow(l) && i + 1 < lines.length && /^\s*\|[\s:|-]+\|\s*$/.test(lines[i + 1])) {
+        const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+        const head = cells(l); i += 2; let rows = [];
+        while (i < lines.length && isRow(lines[i])) rows.push(cells(lines[i++]));
+        out += '<div class="tw"><table><thead><tr>' + head.map((c) => `<th>${inline(c)}</th>`).join("") + "</tr></thead><tbody>" + rows.map((r) => "<tr>" + r.map((c) => `<td>${inline(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table></div>";
+        continue;
+      }
+      if (/^>\s?/.test(l)) { let b = []; while (i < lines.length && /^>\s?/.test(lines[i])) b.push(lines[i++].replace(/^>\s?/, "")); out += "<blockquote>" + inline(b.join(" ")) + "</blockquote>"; continue; }
+      if (/^\s*([-*])\s+/.test(l) || /^\s*\d+\.\s+/.test(l)) {
+        const ord = /^\s*\d+\./.test(l); let items = [];
+        while (i < lines.length && (/^\s*([-*])\s+/.test(lines[i]) || /^\s*\d+\.\s+/.test(lines[i]) || (/^\s{2,}\S/.test(lines[i]) && items.length))) {
+          if (/^\s{2,}\S/.test(lines[i]) && !/^\s*([-*]|\d+\.)\s+/.test(lines[i])) items[items.length - 1] += " " + lines[i].trim();
+          else items.push(lines[i].replace(/^\s*([-*]|\d+\.)\s+/, ""));
+          i++;
+        }
+        out += (ord ? "<ol>" : "<ul>") + items.map((t) => `<li>${inline(t)}</li>`).join("") + (ord ? "</ol>" : "</ul>");
+        continue;
+      }
+      let p = [l]; i++;
+      while (i < lines.length && !/^\s*$/.test(lines[i]) && !/^(#{1,4}\s|```|>|\s*([-*]|\d+\.)\s|\s*\|)/.test(lines[i])) p.push(lines[i++]);
+      out += "<p>" + inline(p.join(" ")) + "</p>";
+    }
+    return out;
+  }
+
+  fetch(file).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }).then((txt) => {
+    let name = file.split("/").pop(), desc = "";
+    const fm = txt.match(/^---\n([\s\S]*?)\n---\n?/);
+    if (fm) {
+      txt = txt.slice(fm[0].length);
+      const n = fm[1].match(/^name:\s*(.+)$/m), d = fm[1].match(/^description:\s*([\s\S]+?)(?=\n\w+:|$)/m);
+      if (n) name = n[1].trim();
+      if (d) desc = d[1].trim().replace(/\s+/g, " ");
+    }
+    document.title = name + " · Claude skill";
+    $("title").textContent = name.replace(/-/g, " ");
+    if (desc) { $("lede").textContent = desc; $("lede").hidden = false; }
+    $("doc").innerHTML = render(txt);
+  }).catch(() => { $("title").textContent = "Couldn't load"; $("doc").innerHTML = '<p class="err">The skill file could not be loaded.</p>'; });
+})();
+</script>
+</body>
+</html>
