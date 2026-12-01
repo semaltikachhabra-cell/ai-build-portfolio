@@ -27,6 +27,41 @@ window.PORTFOLIO = {
   tagline: "Every build is a planet. Pick one. Land on it.",
   projects: [
     {
+      id: "glowleaf-creator-outreach",
+      planet: "Glowleaf Outreach",
+      title: "Creator Outreach Agent",
+      brief: "An email agent that invites a list of creators, haggles within approved fee limits, reads their replies and reports back once.",
+      date: "2026-12-01",
+      type: "app",
+      status: "shipped",
+      problem: "A skincare brand spends about nine days emailing creators one by one and negotiating each fee, and about one deal in four closes above the approved rate. The goal was to let a manager upload a creator list and hear back once, with every creator confirmed or clearly accounted for.",
+      summary: "A web app on Vercel with a drag-and-drop upload for an Excel roster. It emails every creator through the Gmail API with OAuth, then reads their replies as they arrive. It offers the standard fee, agrees to a counter up to the creator's approved maximum, counters once at the maximum, and politely declines if they still ask for more. Out-of-brief asks such as exclusivity go to the manager as separate escalation emails. Unclear replies get one clarification, silence gets one reminder, and anyone who asks to stop is never emailed again. A bad file sends nothing to creators and tells the manager what is wrong. A live dashboard shows each creator's status and every email.",
+      howAIHelped: "Claude wrote the whole system and ran it against a mock mailbox, then real inboxes, finding and fixing several bugs along the way: a call with no timeout that froze the poller, Gmail hiding replies after they were opened, and a free-plan limit that broke a deploy. Gemini classifies each reply as accept, counter, decline, out-of-scope, stop or unclear. The fee rules are enforced in code, so nothing a creator writes can push a fee past its limit. I set up the OAuth client, approvals and demo, and chose the tone of the emails and the visual style.",
+      learned: "Replies can't depend on \"unread\": opening a mailbox quietly hides them from the app. Tracking processed message IDs and ignoring old mail fixed it.",
+      tools: ["Node.js", "Gmail API (OAuth)", "Gemini API", "Vercel (serverless + Blob storage)", "GitHub"],
+      links: [
+        { label: "Live app", url: "https://glowleaf-outreach-sam-d4ad.vercel.app" },
+        { label: "Code", url: "https://github.com/semaltikachhabra-cell/glowleaf-outreach" }
+      ],
+      path: "/Users/semaltikachhabra/Desktop/study notes bf and br/glowleaf-outreach"
+    },
+    {
+      id: "sprinto-cold-outreach-pipeline",
+      planet: "Cold Outreach",
+      title: "Cold Outreach at Scale",
+      brief: "A Python pipeline that takes company domains, qualifies them, finds a contact and drafts a personalised cold email.",
+      date: "2026-11-17",
+      type: "automation",
+      status: "in-progress",
+      problem: "Manual outbound takes 15-20 minutes per company and quality drops down the list. The research, contact-finding and first draft repeat every week, so a system can do them and leave only review and send to a person.",
+      summary: "Seven small modules: scrape a site, extract facts with supporting quotes, qualify against an ICP file with a capped agent loop, find a contact, name two pain points, draft the email and send it to my own address only. Each company gets a trace file showing every input, output and reason. Tested on real SaaS domains in dry-run.",
+      howAIHelped: "Claude designed the structure and wrote the code. I set the ICP, approved each paper-first step and made the calls on the model and sending setup.",
+      learned: "Testing on real sites showed a model saying 'false' when a page was silent. Requiring a quote for every fact fixed it.",
+      tools: ["Python", "Gemini API", "Claude Code", "BeautifulSoup", "Pydantic"],
+      links: [],
+      path: "sprinto-outreach/"
+    },
+    {
       id: "sales-outreach-agent-skill",
       planet: "Outreach",
       title: "Sales Outreach Agent",
